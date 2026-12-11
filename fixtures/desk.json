@@ -1,0 +1,40 @@
+{
+  "depots": {
+    "ref": "depot-river",
+    "branch": "石湾仓",
+    "street_km": 12,
+    "gate_cm": 210
+  },
+  "agreements": {
+    "ref": "permit-oak",
+    "client": "石桥旧屋",
+    "minimum_price": 120,
+    "sale_allowed": true,
+    "depots": "depot-river"
+  },
+  "lots": {
+    "ref": "oak-desk",
+    "category": "desk",
+    "material": "oak",
+    "length_cm": 116,
+    "depth_cm": 58,
+    "ask": 150,
+    "agreements": "permit-oak"
+  },
+  "calendar_slots": {
+    "ref": "r-thurs",
+    "weekday": 4,
+    "opening": 600,
+    "finish": 840,
+    "slots": 2,
+    "depots": "depot-river"
+  },
+  "pickups": {
+    "ref": "lift-oak",
+    "team": "石湾两人组",
+    "safe_cm": 95,
+    "max_weight_kg": 80,
+    "lots": "oak-desk",
+    "calendar_slots": "r-thurs"
+  }
+}
