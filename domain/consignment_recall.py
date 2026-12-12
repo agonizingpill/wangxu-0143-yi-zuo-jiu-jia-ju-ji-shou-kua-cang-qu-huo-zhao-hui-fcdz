@@ -5,6 +5,7 @@ from hashlib import sha256
 import re
 
 from domain import agreements, calendar_slots, depots, lots, pickups
+from domain import loading_dispatch as loading_module
 from domain.contract import require_int, require_text
 from runtime.errors import BusinessError
 
@@ -129,4 +130,18 @@ def verify(conn,body,role):
     item = eligibility(conn,prior['handoff'],date.fromisoformat(prior['day']))
     if item is None or item.lot['revision'] != prior['lot_revision']:
         return {'status':'invalid','reason':'source_revised'}
-    return {'status':'collectable','depot':item.depot['depot_name'],'day':prior['day'],'door_width':item.checkout['safe_cm']}
+    verdict = {'status':'collectable','depot':item.depot['depot_name'],'day':prior['day'],'door_width':item.checkout['safe_cm']}
+    try:
+        staffing = loading_module.staffing_view(conn, {'ref': prior['handoff']}, role)
+        verdict.update({
+            'workstation': prior['handoff'],
+            'required_workers': staffing['required_workers'],
+            'staffing_count': staffing['staffing_count'],
+            'assigned_workers': staffing['assigned_workers'],
+            'sufficient_staffing': staffing['sufficient'],
+            'gate_status': staffing.get('gate_status'),
+        })
+    except BusinessError:
+        # 旧数据没有装车派工表/任务时，仍按原有取货证规则返回可提状态。
+        pass
+    return verdict

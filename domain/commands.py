@@ -1,5 +1,6 @@
 """CLI and HTTP command table for 移坐 · 旧家具寄售跨仓取货召回."""
 from domain import depots, agreements, lots, calendar_slots, pickups
+from domain import loading_dispatch as loading
 
 ALL = ("viewer", "operator", "admin")
 TEAM = ("operator", "admin")
@@ -31,6 +32,85 @@ OPERATIONS = {
     'history-lift-check': (pickups.history, TEAM),
     'withdraw-lift-check': (pickups.withdraw, ADMIN),
     'list-lift-check': (pickups.available, ALL),
+
+    # 石湾仓周四 10:00-10:30 装车派工、请假改派与工位人手查验。
+    'register-loading-worker': (loading.register_worker, TEAM),
+    'register-worker': (loading.register_worker, TEAM),
+    'add-loading-worker': (loading.register_worker, TEAM),
+    'register-loading-task': (loading.register_task, TEAM),
+    'register-loading-tasks': (loading.register_tasks, TEAM),
+    'register-workstation-task': (loading.register_task, TEAM),
+    'register-workstation': (loading.register_task, TEAM),
+    'loading-task': (loading.register_task, TEAM),
+    'add-loading-task': (loading.register_task, TEAM),
+    'plan-loading-shift': (loading.plan_shift, TEAM),
+    'dispatch-loading-shift': (loading.plan_shift, TEAM),
+    'dispatch-loading': (loading.plan_shift, TEAM),
+    'assign-workers': (loading.plan_shift, TEAM),
+    'assign-loading': (loading.plan_shift, TEAM),
+    'assign-shift-workers': (loading.plan_shift, TEAM),
+    'dispatch-shift': (loading.plan_shift, TEAM),
+    'loading-dispatch': (loading.plan_shift, TEAM),
+    'run-loading-dispatch': (loading.plan_shift, TEAM),
+    'record-worker-leave': (loading.record_leave, TEAM),
+    'record-loading-leave': (loading.record_leave, TEAM),
+    'record-leave': (loading.record_leave, TEAM),
+    'submit-leave': (loading.record_leave, TEAM),
+    'report-leave': (loading.record_leave, TEAM),
+    'worker-leave': (loading.record_leave, TEAM),
+    'inspect-worker-workstation': (loading.inspect_worker, ALL),
+    'worker-workstation': (loading.inspect_worker, ALL),
+    'find-worker-workstation': (loading.inspect_worker, ALL),
+    'inspect-worker-assignment': (loading.inspect_worker, ALL),
+    'worker-assignment': (loading.inspect_worker, ALL),
+    'list-worker-assignments': (loading.list_worker_assignments, ALL),
+    'list-worker-workstations': (loading.list_worker_assignments, ALL),
+    'inspect-workstation-staffing': (loading.inspect_workstation_staffing, ALL),
+    'workstation-staffing': (loading.inspect_workstation_staffing, ALL),
+    'inspect-workstation': (loading.staffing_view, ALL),
+    'inspect-station-staffing': (loading.staffing_view, ALL),
+    'check-workstation-staffing': (loading.staffing_view, ALL),
+    'workstation-staffing-batch': (loading.staffing_batch, ALL),
+    'inspect-workstations': (loading.staffing_batch, ALL),
+    'staffing-inspection': (loading.inspect_workstation_staffing, ALL),
+    'staffing-rounds': (loading.staffing_rounds, ALL),
+    'gate-check-loading': (loading.gate_check, ALL),
+    'loading-gate-check': (loading.gate_check, ALL),
+    'verify-loading-gate': (loading.gate_check, ALL),
+    'gate-check': (loading.gate_check, ALL),
+    'inspect-loading-plan': (loading.inspect_plan, ALL),
+    'inspect-loading-dispatch': (loading.inspect_plan, ALL),
+    'get-loading-plan': (loading.inspect_plan, ALL),
+    'list-loading-plans': (loading.list_plans, ALL),
+    'history-loading-dispatch': (loading.history, TEAM),
+    'history-loading-plans': (loading.history, TEAM),
+
+    # 中文叙述中的直接命令别名。
+    '登记装车工人': (loading.register_worker, TEAM),
+    '登记工人': (loading.register_worker, TEAM),
+    '登记工位任务': (loading.register_task, TEAM),
+    '登记十件货': (loading.register_tasks, TEAM),
+    '工位登记': (loading.register_task, TEAM),
+    '装车派工': (loading.plan_shift, TEAM),
+    '派工': (loading.plan_shift, TEAM),
+    '分派工人': (loading.plan_shift, TEAM),
+    '安排装车': (loading.plan_shift, TEAM),
+    '登记请假': (loading.record_leave, TEAM),
+    '请假登记': (loading.record_leave, TEAM),
+    '晚到请假': (loading.record_leave, TEAM),
+    '工人查工位': (loading.inspect_worker, ALL),
+    '按姓名查工位': (loading.inspect_worker, ALL),
+    '工人工位查询': (loading.inspect_worker, ALL),
+    '工位人手查验': (loading.inspect_workstation_staffing, ALL),
+    '查验工位人手': (loading.inspect_workstation_staffing, ALL),
+    '工位查验': (loading.inspect_workstation_staffing, ALL),
+    '批量查验工位': (loading.staffing_batch, ALL),
+    '人手性能查验': (loading.staffing_rounds, ALL),
+    '门口验货': (loading.gate_check, ALL),
+    '门口放行查验': (loading.gate_check, ALL),
+    '取货放行核验': (loading.gate_check, ALL),
+    '查派工方案': (loading.inspect_plan, ALL),
+    '派工历史': (loading.history, TEAM),
 }
 
 # Reads and policy-sensitive outcomes observe the newest upstream versions.
@@ -62,7 +142,7 @@ NO_REPLAY = frozenset({
 })
 
 
-from domain import consignment_recall
+from domain import consignment_recall  # noqa: E402
 OPERATIONS['recall-collectable-furniture'] = (consignment_recall.query, ('viewer', 'operator', 'admin'))
 NO_REPLAY = NO_REPLAY | {'recall-collectable-furniture'}
 

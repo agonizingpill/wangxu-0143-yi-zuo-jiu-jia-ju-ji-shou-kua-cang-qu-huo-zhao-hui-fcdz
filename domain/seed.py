@@ -4,7 +4,6 @@ from pathlib import Path
 
 from domain import depots, agreements, lots, calendar_slots, pickups
 from domain import consignment_recall
-from runtime.errors import BusinessError
 
 DATA = Path(__file__).resolve().parents[1] / "fixtures" / "desk.json"
 MODULES = {

@@ -4,9 +4,21 @@ from domain.contract import require_text, require_int
 from domain import agreements as agreements_module
 from runtime.errors import BusinessError
 
+CATEGORY_ALIASES = {
+    'desk': 'desk', 'table': 'desk', '桌': 'desk', '桌子': 'desk',
+    'bench': 'bench', 'long-bench': 'bench', '长凳': 'bench',
+    'stool': 'stool', 'stools': 'stool', '矮凳': 'stool', '凳子': 'stool', '凳': 'stool',
+    'shelf': 'shelf', '架子': 'shelf',
+    'cabinet': 'cabinet', 'cabinets': 'cabinet', '大柜': 'cabinet',
+    '柜子': 'cabinet', '柜': 'cabinet',
+}
+ALLOWED_CATEGORIES = {'desk', 'bench', 'stool', 'shelf', 'cabinet'}
+
 
 def derive(conn, category, material, length_cm, depth_cm, ask, agreements):
-    if category not in {'desk','bench','shelf','cabinet'} or ask < agreements['minimum_price']:
+    canonical_category = CATEGORY_ALIASES.get(category.strip(),
+                                              CATEGORY_ALIASES.get(category.strip().casefold(), category))
+    if canonical_category not in ALLOWED_CATEGORIES or ask < agreements['minimum_price']:
         raise BusinessError('Lot category or owner reserve reserve is not satisfied',code='domain_rejection')
     return {'transfer_width':min(length_cm,depth_cm),'label':f'{material.casefold()} {category}'}
 

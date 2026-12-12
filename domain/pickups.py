@@ -3,6 +3,7 @@
 from domain.contract import require_text, require_int
 from domain import lots as lots_module
 from domain import calendar_slots as calendar_slots_module
+from domain import loading_dispatch as loading_module
 from runtime.errors import BusinessError
 
 
@@ -91,7 +92,29 @@ def inspect(conn, body, role):
     active = read_live(conn, reference)
     if active is None and role == "viewer":
         return {"ref": reference, "revision": row["revision"], "status": "unavailable"}
-    return {**dict(row), "status": "current" if active is not None else "unavailable"}
+    result = {**dict(row), "status": "current" if active is not None else "unavailable"}
+    if active is None:
+        return result
+    # 石湾装车班的结构化当班人手：旧的 team 文本仍保留，新派工表给出可校验人数。
+    try:
+        staffing = loading_module.staffing_view(conn, {"ref": reference}, role)
+        result["staffing"] = {
+            "task_ref": staffing["task_ref"],
+            "required_workers": staffing["required_workers"],
+            "staffing_count": staffing["staffing_count"],
+            "assigned_workers": staffing["assigned_workers"],
+            "sufficient": staffing["sufficient"],
+            "status": staffing["status"],
+            "gate_status": staffing.get("gate_status"),
+        }
+        result["assigned_workers"] = staffing["assigned_workers"]
+        result["staffing_count"] = staffing["staffing_count"]
+        result["required_workers"] = staffing["required_workers"]
+        result["sufficient_staffing"] = staffing["sufficient"]
+    except BusinessError as error:
+        if error.code != "workstation_not_found":
+            raise
+    return result
 
 
 def history(conn, body, role):
@@ -137,3 +160,24 @@ def available(conn, body, role):
             if len(entries) >= maximum:
                 break
     return {"entries": entries, "after": entries[-1]["ref"] if len(entries) == maximum else None}
+
+
+# 石湾装车派工能力也可经既有装运工位模块调用，便于验收接口沿用 inspect-lift-check。
+def inspect_workstation_staffing(conn, body, role="viewer"):
+    return loading_module.inspect_workstation_staffing(conn, body, role)
+
+
+def staffing_view(conn, body, role="viewer"):
+    return loading_module.staffing_view(conn, body, role)
+
+
+def assign_loading_shift(conn, body, role="operator"):
+    return loading_module.plan_shift(conn, body, role)
+
+
+def record_worker_leave(conn, body, role="operator"):
+    return loading_module.record_leave(conn, body, role)
+
+
+def worker_workstation(conn, body, role="viewer"):
+    return loading_module.inspect_worker(conn, body, role)

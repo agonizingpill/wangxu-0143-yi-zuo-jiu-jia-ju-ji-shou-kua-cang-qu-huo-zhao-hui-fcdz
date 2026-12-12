@@ -40,3 +40,14 @@ python3 -m app call recall-collectable-furniture --body '{"query": "oak desk", "
 ```
 
 确认数据的在线传播时，查询 `inspect-lift` 可读取持久化回执。
+
+## 石湾装车派工场景
+
+周四 10:00–10:30，阿林和阿青在石湾仓处理八只需两人抬半小时的大柜与两把一人搬半小时的矮凳。新增 `domain/loading_dispatch.py` 提供十件货工位登记、按姓名查工、匹配派工、晚到请假改派、门口足额人手放行和 30 轮/25 ms 查验；命令别名包括 `assign-workers`、`record-leave`、`worker-workstation`、`inspect-workstation-staffing`、`workstation-staffing-batch`、`gate-check`。
+
+```sh
+python3 -m app loading-scenario
+python3 -m pytest -q tests/test_loading_dispatch.py
+```
+
+完整叙述到命令、表和性能口径的对照见 [石湾装车派工](docs/loading-scenario.md)。
